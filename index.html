@@ -6,51 +6,15 @@
     <meta http-equiv="X-UA-Compatible" content="ie=edge">
     <title>Tìm từ</title>
     <link rel="shortcut icon" href="/images/favicon.ico" type="image/x-icon">
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            margin: 0;
-            padding: 20px;
-            background-color: #f4f4f4;
-        }
-        h1 {
-            text-align: center;
-            color: #333;
-        }
-        input {
-            width: 98%;
-            padding: 10px;
-            margin: 10px 0;
-            border: 1px solid #ccc;
-            border-radius: 5px;
-        }
-        button {
-            width: 100%;
-            padding: 10px;
-            background-color: #5cb85c;
-            color: white;
-            border: none;
-            border-radius: 5px;
-            cursor: pointer;
-        }
-        button:hover {
-            background-color: #4cae4c;
-        }
-        #result {
-            margin-top: 20px;
-            padding: 10px;
-            background-color: #fff;
-            border: 1px solid #ccc;
-            border-radius: 5px;
-            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
-        }
-    </style>
+    <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <h1>Tìm từ từ thứ tự đã trộn</h1>
-    <input type="text" id="inputField" placeholder="Nhập các chữ cái của từ, ví dụ: ã/ê/M/S/u/i">
-    <button id="findButton">Tìm từ</button>
-    <div id="result"></div>
+    <div class="container">
+        <h1>Tìm từ từ thứ tự đã trộn</h1>
+        <input type="text" id="inputField" maxlength="30" placeholder="Nhập các chữ cái của từ, ví dụ: ã/ê/M/S/u/i">
+        <button id="findButton">Tìm từ</button>
+        <div id="result">Kết quả sẽ hiển thị tại đây...</div>
+    </div>
     <script src="script.js"></script>
 </body>
 </html>
