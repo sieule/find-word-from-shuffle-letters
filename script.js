@@ -1,132 +1,177 @@
-// Hàm lấy dữ liệu từ file JSON
-async function fetchData() {
-    const response = await fetch('data.json');
-    if (!response.ok) {
-        throw new Error('Network response was not ok');
-    }
-    return await response.json();
-}
+// 1. Tải và làm phẳng (flatten) dictionary từ JSON
+async function loadDictionary() {
+    try {
+        const response = await fetch('data.json');
+        const data = await response.json();
+        const allSyllables = new Set();
 
-// Hàm kiểm tra xem từ có hợp lệ không
-function isValidWord(word, wordsData) {
-    for (const tone in wordsData) {
-        for (const category in wordsData[tone]) {
-            if (wordsData[tone][category].includes(word.toLowerCase()) || wordsData[tone][category].includes(word)) {
-                return true;
-            }
-        }
-    }
-    return false;
-}
-
-// Hàm tạo từ hợp lệ từ input
-function generateWords(input, wordsData) {
-    const cleanedInput = input.replace(/[\/\s]/g, ''); // Loại bỏ dấu "/" và khoảng trắng
-
-    const chars = cleanedInput.split('');
-    const results = [];
-
-    console.log("Cleaned input:", cleanedInput);  // Log input sau khi làm sạch
-
-    function combineWords(current, remaining) {
-        if (current.length > 0 && isValidWord(current, wordsData)) {
-            results.push(current);
-            console.log("Valid word found:", current);  // Log từ hợp lệ tìm thấy
-        }
-        if (current.length < 6) {
-            for (let i = 0; i < remaining.length; i++) {
-                const nextCurrent = current + remaining[i];
-                const nextRemaining = remaining.filter((_, index) => index !== i);
-                combineWords(nextCurrent, nextRemaining);
-            }
-        }
-    }
-
-    combineWords('', chars);
-    return results;
-}
-
-// Hàm chính xử lý đầu vào và xuất ra kết quả
-async function main(input) {
-    const wordsData = await fetchData();
-    const validWords = generateWords(input, wordsData);
-    const output = [];
-    const inputLength = input.replace(/[\/\s]/g, '').length;  // Đếm số lượng chữ cái của input
-
-    console.log("Valid words:", validWords);  // Log danh sách từ hợp lệ tìm thấy
-
-    // Tạo ra các cặp từ không trùng ký tự
-    for (let i = 0; i < validWords.length; i++) {
-        for (let j = 0; j < validWords.length; j++) {
-            if (i !== j) {
-                const combined = `${validWords[i]} ${validWords[j]}`;
-                const combinedLength = combined.replace(/\s+/g, '').length;
-                const combinedChars = combined.replace(/\s+/g, '').split('');
-                const inputChars = input.replace(/\s+/g, '').split('');
-
-                console.log("Checking combination:", combined);  // Log quá trình kiểm tra tổ hợp
-
-                // Kiểm tra số lượng ký tự của tổ hợp phải bằng với input
-                if (combinedLength === inputLength) {
-                    const inputCharsCopy = [...inputChars];
-                    let validCombination = true;
-
-                    for (const char of combinedChars) {
-                        const index = inputCharsCopy.indexOf(char);
-                        if (index !== -1) {
-                            inputCharsCopy.splice(index, 1); // Xóa ký tự khỏi mảng để tránh trùng lặp
-                        } else {
-                            validCombination = false;
-                            console.log(`Duplicate character found: ${char} in combination: ${combined}`);
-                            break;
-                        }
-                    }
-
-                    if (validCombination) {
-                        output.push(combined);
-                        console.log("Valid combination found:", combined);  // Log tổ hợp hợp lệ tìm thấy
-                    }
-                } else {
-                    console.log(`Combination length mismatch: ${combined} (Length: ${combinedLength}) vs Input Length: ${inputLength}`);
+        // Duyệt linh hoạt qua tất cả các key ("A", "AC",...) và các nhóm dấu ("khác", "huyền",...)
+        for (const rhymeKey in data) {
+            const toneGroups = data[rhymeKey];
+            for (const toneKey in toneGroups) {
+                if (Array.isArray(toneGroups[toneKey])) {
+                    toneGroups[toneKey].forEach(word => {
+                        allSyllables.add(word.toLowerCase().trim());
+                    });
                 }
             }
         }
+        return Array.from(allSyllables);
+    } catch (error) {
+        console.error("Lỗi khi tải data.json:", error);
+        return [];
     }
-
-    // Định dạng kết quả và lọc các output không có chữ cái đầu tiên viết hoa ở **cả hai từ**
-    const formattedOutput = output.filter(item => {
-        const words = item.split(' ');
-
-        // Kiểm tra nếu cả hai từ trong tổ hợp đều bắt đầu bằng chữ hoa
-        if (words.length === 2) {
-            return /^[A-Z]/.test(words[0]) && /^[A-Z]/.test(words[1]);
-        }
-        return false;
-    }).map(item => {
-        // Chuyển chữ cái đầu tiên của từ đầu tiên thành chữ hoa, các từ khác viết thường
-        return item.split(' ').map((word, index) => {
-            return index === 0 ? word.charAt(0).toUpperCase() + word.slice(1).toLowerCase() : word.toLowerCase();
-        }).join(' ');
-    });
-
-    console.log("Formatted Output:", formattedOutput);
-    return formattedOutput.length > 0 ? formattedOutput : ["Không có kết quả nào."];
 }
 
-// Xử lý sự kiện khi người dùng nhấn nút
-document.getElementById('findButton').addEventListener('click', async () => {
-    const input = document.getElementById('inputField').value;
-    const resultDiv = document.getElementById('result');
-    resultDiv.innerHTML = "Đang tìm kiếm..."; // Hiển thị trạng thái tìm kiếm
-
-    console.log("Input:", input);  // Log đầu vào
-
-    try {
-        const results = await main(input);
-        console.log("Results:", results);  // Log kết quả tìm kiếm
-        resultDiv.innerHTML = results.join('<br>'); // Hiển thị kết quả
-    } catch (error) {
-        console.error('Error fetching data:', error);
-        resultDiv.innerHTML = "Có lỗi xảy ra khi tìm kiếm.";
+// 2. Hàm tạo bộ đếm tần suất ký tự
+function getCharFrequency(str) {
+    const freq = {};
+    const cleanStr = str.normalize('NFC').replace(/[\s\/]/g, '').toLowerCase();
+    for (const char of cleanStr) {
+        freq[char] = (freq[char] || 0) + 1;
     }
-});
+    return freq;
+}
+
+// 3. Kiểm tra xem một từ có thể được tạo ra từ bảng tần suất cho trước không
+function canFormWord(wordFreq, availableFreq) {
+    for (const char in wordFreq) {
+        if (!availableFreq[char] || availableFreq[char] < wordFreq[char]) {
+            return false;
+        }
+    }
+    return true;
+}
+
+// 4. Trừ đi các ký tự đã dùng (phục vụ cho Backtracking)
+function subtractFrequency(availableFreq, wordFreq) {
+    const newFreq = { ...availableFreq };
+    for (const char in wordFreq) {
+        newFreq[char] -= wordFreq[char];
+        if (newFreq[char] === 0) delete newFreq[char];
+    }
+    return newFreq;
+}
+
+// 5. Hàm sinh hoán vị mảng (để đảo vị trí các từ: "cối đá", "đá cối")
+function getPermutations(arr) {
+    if (arr.length <= 1) return [arr];
+    const perms = [];
+    for (let i = 0; i < arr.length; i++) {
+        const rest = [...arr.slice(0, i), ...arr.slice(i + 1)];
+        for (const p of getPermutations(rest)) {
+            perms.push([arr[i], ...p]);
+        }
+    }
+    return perms;
+}
+
+// 6. Hàm Main xử lý logic tìm kiếm
+async function findWords() {
+    const inputRaw = document.getElementById('inputField').value;
+    const resultDiv = document.getElementById('result');
+    resultDiv.innerHTML = 'Đang xử lý...';
+
+    if (!inputRaw.trim()) {
+        resultDiv.innerHTML = 'Vui lòng nhập ký tự.';
+        return;
+    }
+
+    // Làm sạch chuỗi để đếm số ký tự thực tế mà người dùng nhập vào
+    const cleanInput = inputRaw.normalize('NFC').replace(/[\s\/]/g, '');
+    const MAX_LETTERS = 15; // Không cho phép nhập quá 15 ký tự để đảm bảo hiệu năng
+
+    if (cleanInput.length > MAX_LETTERS) {
+        resultDiv.innerHTML = `⚠️ Hệ thống chỉ hỗ trợ tối đa ${MAX_LETTERS} chữ cái để đảm bảo hiệu năng. Vui lòng giảm bớt ký tự!`;
+        return;
+    }
+
+    const dictionary = await loadDictionary();
+    
+    // Xử lý đầu vào
+    const inputFreq = getCharFrequency(inputRaw);
+    const inputTotalLen = Object.values(inputFreq).reduce((sum, val) => sum + val, 0);
+
+    // BƯỚC 1: Lọc ra các âm tiết (ứng viên) hợp lệ từ dictionary
+    const validCandidates = [];
+    for (const word of dictionary) {
+        const wordFreq = getCharFrequency(word);
+        if (canFormWord(wordFreq, inputFreq)) {
+            validCandidates.push({
+                word: word,
+                freq: wordFreq,
+                len: word.normalize('NFC').length
+            });
+        }
+    }
+
+    // BƯỚC 2: Thuật toán Đệ quy Quay lui (Backtracking) tìm tổ hợp từ
+    const validCombinations = [];
+    
+    function backtrack(remainingFreq, currentCombo, remainingLen, startIndex) {
+        // Điều kiện dừng: Đã dùng hết số lượng ký tự đầu vào
+        if (remainingLen === 0) {
+            if (Object.keys(remainingFreq).length === 0) {
+                validCombinations.push([...currentCombo]);
+            }
+            return;
+        }
+
+        // Duyệt qua các ứng viên
+        for (let i = startIndex; i < validCandidates.length; i++) {
+            const candidate = validCandidates[i];
+            
+            // Cắt tỉa nhánh (Pruning): Bỏ qua nếu từ này dài hơn số ký tự còn lại
+            if (candidate.len <= remainingLen && canFormWord(candidate.freq, remainingFreq)) {
+                currentCombo.push(candidate.word);
+                
+                backtrack(
+                    subtractFrequency(remainingFreq, candidate.freq),
+                    currentCombo,
+                    remainingLen - candidate.len,
+                    i // Giữ nguyên 'i' để cho phép dùng lại cùng một từ (vd: "ba ba")
+                );
+                
+                currentCombo.pop(); // Hoàn tác (Backtrack)
+            }
+        }
+    }
+
+    // Chạy đệ quy
+    backtrack(inputFreq, [], inputTotalLen, 0);
+
+    // BƯỚC 3: Xử lý kết quả đầu ra
+    const finalResults = new Set();
+    
+    validCombinations.forEach(combo => {
+        // Sinh ra các hoán vị (ví dụ từ mảng ["cối", "đá"] -> "cối đá", "đá cối")
+        const perms = getPermutations(combo);
+        perms.forEach(p => finalResults.add(p.join(' ')));
+    });
+
+    // --- ĐOẠN ĐƯỢC CẬP NHẬT ĐỂ SẮP XẾP ƯU TIÊN ---
+    // Chuyển Set thành Array để tiến hành sắp xếp
+    const sortedResults = Array.from(finalResults).sort((a, b) => {
+        // Đếm số dấu cách trong chuỗi a và chuỗi b
+        const spacesInA = (a.match(/ /g) || []).length;
+        const spacesInB = (b.match(/ /g) || []).length;
+
+        // Ưu tiên từ có ít dấu cách hơn (ít tiếng hơn) lên đầu
+        if (spacesInA !== spacesInB) {
+            return spacesInA - spacesInB;
+        }
+
+        // Nếu số tiếng bằng nhau, sắp xếp theo thứ tự chữ cái từ A-Z
+        return a.localeCompare(b, 'vi');
+    });
+
+    // Hiển thị ra giao diện (dùng mảng đã sắp xếp sortedResults)
+    if (sortedResults.length > 0) {
+        resultDiv.innerHTML = sortedResults.join('<br>');
+    } else {
+        resultDiv.innerHTML = 'Không tìm thấy từ nào.';
+    }
+}
+
+// Lắng nghe sự kiện click
+document.getElementById('findButton').addEventListener('click', findWords);
