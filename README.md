@@ -5,7 +5,9 @@ A lightweight, efficient JavaScript-based web application that solves Vietnamese
 Data was based on: [https://luom.tv/2015/11/01/danh-sach-am-tiet-tieng-viet-xep-theo-van/](https://luom.tv/2015/11/01/danh-sach-am-tiet-tieng-viet-xep-theo-van/)
 
 ## 🚀 Live Demo
-[https://xn--msiu-goa8b.vn/github/findwordfromshuffleletters01/](https://xn--msiu-goa8b.vn/github/findwordfromshuffleletters01/)
+
+[https://www.xn--msiu-goa8b.vn/github/find-word-from-shuffle-letters/](https://www.xn--msiu-goa8b.vn/github/find-word-from-shuffle-letters/)
+
 ---
 
 ## ✨ Features
@@ -43,7 +45,7 @@ findwordfromshuffleletters01/
 
 1. Clone this repository to your local machine:
 ```bash
-git clone [https://github.com/lemasieu.github.io/findwordfromshuffleletters01.git](https://github.com/lemasieu.github.io/findwordfromshuffleletters01.git)
+git clone https://github.com/lemasieu/find-word-from-shuffle-letters.git
 ```
 2. Open `index.html` in your browser via a local server (like Live Server in VS Code) to bypass CORS restrictions when fetching data.json.
 3. Input your shuffled letters separated by slashes (e.g., ố/i/c/á/đ) and click the search button.
