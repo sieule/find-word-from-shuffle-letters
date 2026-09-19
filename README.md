@@ -6,7 +6,7 @@ Data was based on: [https://luom.tv/2015/11/01/danh-sach-am-tiet-tieng-viet-xep-
 
 ## 🚀 Live Demo
 
-[https://www.xn--msiu-goa8b.vn/github/find-word-from-shuffle-letters/](https://www.xn--msiu-goa8b.vn/github/find-word-from-shuffle-letters/)
+[https://www.sieu.io.vn/github/find-word-from-shuffle-letters](https://www.sieu.io.vn/github/find-word-from-shuffle-letters)
 
 ---
 
